@@ -1,0 +1,8 @@
+.{
+    .fingerprint = 0x33fc6d91b31188c3,
+    .name = .zig_cuda_agent,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.16.0-dev.2535",
+    .dependencies = .{},
+    .paths = .{""},
+}
