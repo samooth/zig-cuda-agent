@@ -1,7 +1,6 @@
-# zig-cuda-agent (Zig Edition)
+# zig-cuda-agent
 
-A **Zig-native** reimplementation of the `agent_workdir` CUDA kernel-generation
-loop from [CUDA-Agent](https://github.com/...). It demonstrates the recommended
+A **Zig-native** CUDA kernel-generation loop. It demonstrates the recommended
 pattern for writing CUDA kernels in Zig projects:
 
 - **Kernels stay in `.cu`** and are compiled with `nvcc` (robust, full CUDA feature
@@ -30,7 +29,7 @@ pattern for writing CUDA kernels in Zig projects:
 ├── kernels/
 │   ├── axpby.cu         # optimized axpby + C launcher (grid-stride, config tuning)
 │   └── axpby_naive.cu   # naive baseline axpby
-└── ZIG_SKILL.md         # agent instructions (CUDA kernel generation in Zig)
+└── SKILL.md             # agent instructions (CUDA kernel generation in Zig)
 ```
 
 ## Build & Run
@@ -51,7 +50,7 @@ zig build run -- verify --config 0
 zig build run -- profile --config 2 --n 2000000
 ```
 
-Override the CUDA architecture if needed (default `sm_86` = RTX 3080):
+Override the CUDA architecture if needed:
 
 ```bash
 zig build -Dcuda-arch=sm_90
@@ -61,7 +60,10 @@ zig build -Dcuda-arch=sm_90
 
 - The example `axpby` op is memory-bound, so the optimized and naive kernels are
   expected to be within ~1x of each other. Real speedups come from compute-bound
-  or fused kernels — see `ZIG_SKILL.md` for the optimization workflow.
+  or fused kernels — see `SKILL.md` for the optimization workflow.
 - Kernels are kept in `.cu` on purpose: it is the most robust path for Zig
   projects today, avoids reimplementing the CUDA/torch ABI, and lets the agent
   iterate on CUDA code directly.
+- `build.zig` auto-discovers every `kernels/*.cu` — adding a kernel is a
+  pure file drop-in, no build edit needed (then append its `extern fn`
+  launcher declaration to `src/cuda.zig`).

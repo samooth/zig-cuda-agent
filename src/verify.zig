@@ -10,8 +10,8 @@ fn approxEqual(actual: f32, expected: f32) bool {
     return diff <= atol + rtol * @abs(expected);
 }
 
-/// Verify the optimized CUDA axpby kernel against the CPU reference, and also
-/// cross-check the naive baseline. Mirrors utils/verification.py.
+/// Verify the optimized CUDA axpby kernel against the CPU reference.
+/// Mirrors utils/verification.py (num_checks runs, atol/rtol 1e-2).
 pub fn run(allocator: std.mem.Allocator, config: c_int, n: usize, num_checks: usize) !void {
     var prng = std.Random.DefaultPrng.init(0xC0FFEE);
     const rng = prng.random();

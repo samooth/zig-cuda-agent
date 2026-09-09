@@ -68,8 +68,14 @@ pub fn run(allocator: std.mem.Allocator, config: c_int, n: usize, warmup_iters: 
     var timer = try cuda.GpuTimer.init();
     defer timer.deinit() catch {};
 
-    const opt_ms = try measure(&timer, ctx_ptr, runOptimized, warmup_iters + run_iters);
-    const naive_ms = try measure(&timer, ctx_ptr, runNaive, warmup_iters + run_iters);
+    // Warmup (untimed), then timed iterations — mirrors utils/profiling.py,
+    // which excludes warmup from the measured average.
+    for (0..warmup_iters) |_| runOptimized(ctx_ptr);
+    for (0..warmup_iters) |_| runNaive(ctx_ptr);
+    try cuda.deviceSynchronize();
+
+    const opt_ms = try measure(&timer, ctx_ptr, runOptimized, run_iters);
+    const naive_ms = try measure(&timer, ctx_ptr, runNaive, run_iters);
 
     const opt_us = opt_ms * 1000.0;
     const naive_us = naive_ms * 1000.0;
